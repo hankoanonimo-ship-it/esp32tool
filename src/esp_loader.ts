@@ -1764,8 +1764,8 @@ export class ESPLoader extends EventTarget {
               `Connected CDC/JTAG successfully with ${strategy.name} reset.`,
             );
             return;
-          } catch (_error) {
-            throw new Error("Sync timeout or abandoned");
+          } catch (error) {
+            throw new Error("Sync timeout or abandoned", { cause: error });
           }
         }
       } catch (error) {
@@ -2347,7 +2347,7 @@ export class ESPLoader extends EventTarget {
       }
 
       let data = responseData;
-      let statusLen = 0;
+      let statusLen: number;
 
       if (this.IS_STUB || this.chipFamily == CHIP_FAMILY_ESP8266) {
         statusLen = 2;
@@ -2542,7 +2542,7 @@ export class ESPLoader extends EventTarget {
       }
     } else {
       // Byte-by-byte version: Stable for non CDC USB-Serial adapters (CH340, CP2102, etc.)
-      let readBytes: number[] = [];
+      let readBytes: number[];
       while (true) {
         // Check abandon flag (for reset strategy timeout)
         if (this._abandonCurrentOperation) {
@@ -2704,6 +2704,7 @@ export class ESPLoader extends EventTarget {
         this.logger.error(`Baudrate change error: ${e}`);
         throw new Error(
           `Unable to change the baud rate to ${baud}: No response from set baud rate command.`,
+          { cause: e },
         );
       }
     }
@@ -2762,6 +2763,7 @@ export class ESPLoader extends EventTarget {
       this.logger.error(`Baudrate change error: ${e}`);
       throw new Error(
         `Unable to change the baud rate to ${baudRate}: No response from set baud rate command.`,
+        { cause: e },
       );
     }
     this.logger.log("Changed.");
@@ -2828,7 +2830,9 @@ export class ESPLoader extends EventTarget {
       this.readLoop();
     } catch (err) {
       this.logger.error(`Reconfigure port error: ${err}`);
-      throw new Error(`Unable to change the baud rate to ${baud}: ${err}`);
+      throw new Error(`Unable to change the baud rate to ${baud}: ${err}`, {
+        cause: err,
+      });
     } finally {
       // Always reset flag, even on error or early return
       this._isReconfiguring = false;
@@ -2984,7 +2988,7 @@ export class ESPLoader extends EventTarget {
       await this.flashBegin(uncompressedFilesize, offset);
     }
 
-    let block = [];
+    let block: number[];
     let seq = 0;
     let written = 0;
     let position = 0;
@@ -3158,8 +3162,8 @@ export class ESPLoader extends EventTarget {
     const eraseBlocks = Math.floor(
       (size + flashWriteSize - 1) / flashWriteSize,
     );
-    let writeSize = 0;
-    let timeout = 0;
+    let writeSize: number;
+    let timeout: number;
 
     if (this.IS_STUB) {
       writeSize = size; // stub expects number of bytes here, manages erasing internally
@@ -3938,6 +3942,7 @@ export class ESPLoader extends EventTarget {
       if (this.isUsbJtagOrOtg === undefined) {
         throw new Error(
           `Cannot enter console mode: USB connection type unknown and detection failed: ${err}`,
+          { cause: err },
         );
       }
 
@@ -4181,7 +4186,7 @@ export class ESPLoader extends EventTarget {
         this.connected = true;
         this.currentBaudRate = ESP_ROM_BAUD;
       } catch (err) {
-        throw new Error(`Failed to open port: ${err}`);
+        throw new Error(`Failed to open port: ${err}`, { cause: err });
       }
 
       // Verify port streams are available
@@ -4314,7 +4319,7 @@ export class ESPLoader extends EventTarget {
         this.connected = true;
         this.currentBaudRate = ESP_ROM_BAUD;
       } catch (err) {
-        throw new Error(`Failed to open port: ${err}`);
+        throw new Error(`Failed to open port: ${err}`, { cause: err });
       }
 
       // Verify port streams are available
@@ -4997,12 +5002,14 @@ export class ESPLoader extends EventTarget {
                 } catch (recoveryErr) {
                   throw new Error(
                     `Failed to read chunk at 0x${currentAddr.toString(16)} after ${MAX_RETRIES} retries and recovery failed: ${recoveryErr}`,
+                    { cause: recoveryErr },
                   );
                 }
               } else {
                 // Recovery already attempted, give up
                 throw new Error(
                   `Failed to read chunk at 0x${currentAddr.toString(16)} after ${MAX_RETRIES} retries and recovery attempt`,
+                  { cause: err },
                 );
               }
             }

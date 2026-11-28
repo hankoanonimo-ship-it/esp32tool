@@ -81,7 +81,9 @@ export function createNodeUSBAdapter(
       try {
         device.open();
       } catch (err: any) {
-        throw new Error(`Failed to open USB device: ${err.message}`);
+        throw new Error(`Failed to open USB device: ${err.message}`, {
+          cause: err,
+        });
       }
       // Select configuration
       try {
@@ -1187,7 +1189,9 @@ export async function listUSBPorts(): Promise<
       err.code === "ERR_MODULE_NOT_FOUND" ||
       err.code === "MODULE_NOT_FOUND"
     ) {
-      throw new Error("usb package not installed. Run: npm install usb");
+      throw new Error("usb package not installed. Run: npm install usb", {
+        cause: err,
+      });
     }
     throw err;
   }

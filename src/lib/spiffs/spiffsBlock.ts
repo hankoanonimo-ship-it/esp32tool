@@ -76,6 +76,7 @@ export class SpiffsBlock {
         if (next.done) {
           throw new Error(
             "Invalid attempt to add page to a block when there is no more space in lookup",
+            { cause: e },
           );
         }
         this.luPage = next.value;

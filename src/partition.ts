@@ -92,16 +92,12 @@ function parsePartitionEntry(data: Uint8Array): Partition | null {
 
   // Get type and subtype names
   const typeName = PARTITION_TYPES[type] || `unknown(0x${type.toString(16)})`;
-  let subtypeName = "";
-
-  if (type === 0x00) {
-    subtypeName = APP_SUBTYPES[subtype] || `unknown(0x${subtype.toString(16)})`;
-  } else if (type === 0x01) {
-    subtypeName =
-      DATA_SUBTYPES[subtype] || `unknown(0x${subtype.toString(16)})`;
-  } else {
-    subtypeName = `0x${subtype.toString(16)}`;
-  }
+  const subtypeName =
+    type === 0x00
+      ? APP_SUBTYPES[subtype] || `unknown(0x${subtype.toString(16)})`
+      : type === 0x01
+        ? DATA_SUBTYPES[subtype] || `unknown(0x${subtype.toString(16)})`
+        : `0x${subtype.toString(16)}`;
 
   return {
     name,

@@ -290,6 +290,7 @@ async function connectViaUSB(
       throw new Error(
         "USB access denied. On macOS/Linux, you may need to run with sudo:\n" +
           "Or use the Electron GUI version which doesn't require special permissions.",
+        { cause: err },
       );
     }
 
